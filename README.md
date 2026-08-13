@@ -22,7 +22,7 @@
 | `$asu-resume-skill` | [resume-data.example.json](examples/resume-data.example.json) | [asu-resume-example.html](examples/asu-resume-example.html) | [asu-resume-example.pdf](examples/asu-resume-example.pdf) |
 | `$asu-resume-audit-skill` | [audit-report.example.json](examples/audit-report.example.json) | [asu-resume-audit-example.html](examples/asu-resume-audit-example.html) | [asu-resume-audit-example.pdf](examples/asu-resume-audit-example.pdf) |
 
-HTML 均为单文件自包含页面，下载后可直接用浏览器打开；PDF 为同一份 JSON 数据生成的 A4 版本。
+HTML 均为单文件自包含页面，下载后可直接用浏览器打开；PDF 为同一份 JSON 数据生成的 A4 版本。当前生成示例为 3 页高密度履历，覆盖 3 段经历、7 组核心项目、3 项开源贡献与 7 组技术沉淀；审计示例为 10 页完整报告，包含 16 条原子主张、15 项来源、6 类夸大模式与时间线。
 
 ## 安装
 
