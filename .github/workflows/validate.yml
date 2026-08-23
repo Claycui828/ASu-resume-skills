@@ -15,6 +15,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install rendering dependencies
+        run: python -m pip install reportlab pypdf
       - name: Run regression tests
         run: python -m unittest discover -s tests -v
       - name: Validate checked-in examples
@@ -27,3 +29,27 @@ jobs:
             --data examples/audit-report.example.json \
             --html examples/asu-resume-audit-example.html \
             --pdf examples/asu-resume-audit-example.pdf
+      - name: Render examples from source JSON
+        run: |
+          mkdir -p "$RUNNER_TEMP/asu-generated"
+
+          python skills/asu-resume-skill/scripts/render_resume.py \
+            --input examples/resume-data.example.json \
+            --html "$RUNNER_TEMP/asu-generated/resume.html" \
+            --pdf "$RUNNER_TEMP/asu-generated/resume.pdf"
+
+          python skills/asu-resume-audit-skill/scripts/render_report.py \
+            --input examples/audit-report.example.json \
+            --html "$RUNNER_TEMP/asu-generated/audit.html" \
+            --pdf "$RUNNER_TEMP/asu-generated/audit.pdf"
+      - name: Validate freshly rendered examples
+        run: |
+          python skills/asu-resume-skill/scripts/validate_resume.py \
+            --data examples/resume-data.example.json \
+            --html "$RUNNER_TEMP/asu-generated/resume.html" \
+            --pdf "$RUNNER_TEMP/asu-generated/resume.pdf"
+
+          python skills/asu-resume-audit-skill/scripts/validate_report.py \
+            --data examples/audit-report.example.json \
+            --html "$RUNNER_TEMP/asu-generated/audit.html" \
+            --pdf "$RUNNER_TEMP/asu-generated/audit.pdf"
