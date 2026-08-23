@@ -117,6 +117,30 @@ high
 
 Claim 可选使用 `metric` 对象记录明确的比例口径。只有同时提供 `numerator`、`denominator` 和 `displayed_percent` 时，校验器才会按 `numerator / denominator * 100` 重算，并允许 0.5 个百分点的舍入误差。缺少任一字段时不会推断；分母为零或字段不可转换为数字会导致校验失败。
 
-通过或失败的比例校验仅说明已提供数字之间的关系，不能单独证明候选人存在虚假陈述。可能存在未披露分母时，应在 Claim 的分析和报告限制中说明。
+同一个 `metric` 对象还可选记录明确的变化口径。只有同时提供 `baseline`、`result`、`change_type` 和 `displayed_change` 时，校验器才会重算；缺少任一字段时不会推断。`change_type` 可以是 `relative_percent` 或 `percentage_points`。
+
+```json
+{
+  "baseline": 100,
+  "result": 125,
+  "change_type": "relative_percent",
+  "displayed_change": 25
+}
+```
+
+`relative_percent` 按 `(result - baseline) / baseline * 100` 计算；其 baseline 不能为零。百分比指标使用 `percentage_points` 表示百分点变化：
+
+```json
+{
+  "baseline": 60,
+  "result": 70,
+  "change_type": "percentage_points",
+  "displayed_change": 10
+}
+```
+
+上例表示从 60% 到 70% 增加 10 个百分点，而不是增加 10% 的相对变化；相对变化约为 16.67%。两种变化校验与比例校验一样允许 0.5 的绝对舍入误差。
+
+通过或失败的比例或变化校验仅说明已提供数字之间的关系，不能单独证明候选人存在虚假陈述。可能存在未披露分母或口径时，应在 Claim 的分析和报告限制中说明。
 
 `claims[]` 与 `patterns[]` 可选使用 `page_break_before: true` 控制长报告的 A4 分页；它只影响 PDF，不改变 HTML 内容。

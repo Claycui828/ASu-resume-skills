@@ -38,17 +38,42 @@ def validate_metric(claim: dict, errors: list[str]) -> None:
         return
 
     ratio_keys = {"numerator", "denominator", "displayed_percent"}
-    if not ratio_keys <= set(metric):
+    if ratio_keys <= set(metric):
+        try:
+            expected = float(metric["numerator"]) / float(metric["denominator"]) * 100
+            displayed = float(metric["displayed_percent"])
+        except (TypeError, ValueError, ZeroDivisionError):
+            fail(errors, f"{cid} metric 指标字段无法计算")
+        else:
+            if not math.isclose(expected, displayed, abs_tol=0.5):
+                fail(errors, f"{cid} metric 百分比与分子分母不一致")
+
+    change_keys = {"baseline", "result", "change_type", "displayed_change"}
+    if not change_keys <= set(metric):
         return
 
     try:
-        expected = float(metric["numerator"]) / float(metric["denominator"]) * 100
-        displayed = float(metric["displayed_percent"])
-    except (TypeError, ValueError, ZeroDivisionError):
-        fail(errors, f"{cid} metric 指标字段无法计算")
+        baseline = float(metric["baseline"])
+        result = float(metric["result"])
+        displayed_change = float(metric["displayed_change"])
+    except (TypeError, ValueError):
+        fail(errors, f"{cid} metric 变化字段无法计算")
+        return
+
+    change_type = metric["change_type"]
+    if change_type == "relative_percent":
+        if baseline == 0:
+            fail(errors, f"{cid} metric 相对百分比变化的 baseline 不能为 0")
+            return
+        expected_change = (result - baseline) / baseline * 100
+    elif change_type == "percentage_points":
+        expected_change = result - baseline
     else:
-        if not math.isclose(expected, displayed, abs_tol=0.5):
-            fail(errors, f"{cid} metric 百分比与分子分母不一致")
+        fail(errors, f"{cid} metric change_type 非法：{change_type}")
+        return
+
+    if not math.isclose(expected_change, displayed_change, abs_tol=0.5):
+        fail(errors, f"{cid} metric 变化值与基线结果不一致")
 
 
 def validate_data(data: dict, errors: list[str]) -> None:
